@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>탐색 모드 — SalesKit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Noto Sans KR', sans-serif; }
+    .chat-area { height: calc(100vh - 220px); }
+    .user-bubble { background: #2563EB; color: white; border-radius: 18px 18px 4px 18px; }
+    .ai-bubble { background: white; color: #1e293b; border-radius: 18px 18px 18px 4px; border: 1px solid #e2e8f0; }
+    .chip { cursor: pointer; transition: all 0.15s; }
+    .chip:hover { background: #EFF6FF; border-color: #2563EB; color: #2563EB; }
+  </style>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col">
+
+  <!-- 헤더 -->
+  <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center gap-3 flex-shrink-0">
+    <a href="index.html" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-800">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    </a>
+    <div>
+      <p class="text-sm font-bold text-slate-900">탐색 모드</p>
+      <p class="text-xs text-slate-400">상품 정보 · 비교 · FAQ</p>
+    </div>
+    <div class="ml-auto flex items-center gap-1.5">
+      <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+      <span class="text-xs text-slate-400">AI 연결됨</span>
+    </div>
+  </header>
+
+  <!-- 빠른 질문 chips -->
+  <div class="bg-white border-b border-slate-100 px-4 py-2.5 flex gap-2 overflow-x-auto flex-shrink-0 scrollbar-hide">
+    <button onclick="sendQuick('프리드라이프 vs 보람상조 월 3만원대 비교해줘')" class="chip flex-shrink-0 text-xs border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full bg-white">
+      프리드 vs 보람 비교
+    </button>
+    <button onclick="sendQuick('해약환급금이 뭔가요? 어떻게 계산해요?')" class="chip flex-shrink-0 text-xs border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full bg-white">
+      해약환급금이 뭔가요?
+    </button>
+    <button onclick="sendQuick('월 3만원대 상품 추천해줘')" class="chip flex-shrink-0 text-xs border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full bg-white">
+      월 3만원대 추천
+    </button>
+    <button onclick="sendQuick('상조 가입 거절하는 고객 설득 멘트 알려줘')" class="chip flex-shrink-0 text-xs border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full bg-white">
+      고객 설득 멘트
+    </button>
+    <button onclick="sendQuick('선수금 보전 제도가 뭐야?')" class="chip flex-shrink-0 text-xs border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full bg-white">
+      선수금 보전이란?
+    </button>
+  </div>
+
+  <!-- 채팅 영역 -->
+  <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4" id="chatArea">
+
+    <!-- AI 첫 메시지 -->
+    <div class="flex items-start gap-2.5">
+      <div class="w-7 h-7 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+      </div>
+      <div class="ai-bubble px-4 py-3 max-w-xs shadow-sm">
+        <p class="text-sm leading-relaxed">안녕하세요! 상조·보험 상품에 대해 무엇이든 물어보세요.</p>
+        <p class="text-sm leading-relaxed mt-1.5">상품 비교, 해약환급금, 영업 FAQ까지 바로 답해드려요.</p>
+      </div>
+    </div>
+
+    <!-- 예시: 사용자 질문 -->
+    <div class="flex justify-end">
+      <div class="user-bubble px-4 py-3 max-w-xs text-sm">
+        프리드라이프 월 3만원 상품 구조 알려줘
+      </div>
+    </div>
+
+    <!-- 예시: AI 답변 -->
+    <div class="flex items-start gap-2.5">
+      <div class="w-7 h-7 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+      </div>
+      <div class="max-w-sm space-y-2">
+        <div class="ai-bubble px-4 py-3 shadow-sm">
+          <p class="text-sm font-semibold text-blue-600 mb-2">프리드라이프 — 프리드 프리미엄</p>
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-500">월 납입</span>
+              <span class="font-semibold text-slate-800">30,000원</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">납입 기간</span>
+              <span class="font-semibold text-slate-800">60개월</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">총 납입</span>
+              <span class="font-semibold text-slate-800">180만원</span>
+            </div>
+            <div class="border-t border-slate-100 pt-1.5 mt-1.5">
+              <p class="text-slate-500 text-xs mb-1">주요 서비스</p>
+              <p class="text-slate-700 text-xs leading-relaxed">장례지도사 파견 · 수의 · 관 · 빈소 설치 · 운구 서비스 포함</p>
+            </div>
+          </div>
+        </div>
+        <div class="ai-bubble px-4 py-2.5 shadow-sm">
+          <p class="text-xs text-slate-500">해약환급금 조회나 보람상조와 비교도 해드릴까요?</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 입력창 -->
+  <div class="bg-white border-t border-slate-200 px-4 py-3 flex-shrink-0 safe-area-bottom">
+    <div class="flex items-end gap-2">
+      <div class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 min-h-[44px] flex items-center">
+        <input
+          id="msgInput"
+          type="text"
+          placeholder="상품·비교·FAQ 무엇이든..."
+          class="bg-transparent w-full text-sm text-slate-800 placeholder-slate-400 outline-none"
+          onkeydown="if(event.key==='Enter') sendMsg()"
+        />
+      </div>
+      <button onclick="sendMsg()" class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
+      </button>
+    </div>
+    <p class="text-xs text-slate-300 text-center mt-2">AI 답변은 참고용입니다. 계약 전 해당 상조사에 확인하세요.</p>
+  </div>
+
+  <script>
+    function sendQuick(text) {
+      document.getElementById('msgInput').value = text;
+      sendMsg();
+    }
+
+    function sendMsg() {
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chatArea = document.getElementById('chatArea');
+
+      // 사용자 말풍선 추가
+      const userDiv = document.createElement('div');
+      userDiv.className = 'flex justify-end';
+      userDiv.innerHTML = `<div class="user-bubble px-4 py-3 max-w-xs text-sm">${text}</div>`;
+      chatArea.appendChild(userDiv);
+
+      input.value = '';
+
+      // AI 타이핑 표시
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'flex items-start gap-2.5';
+      typingDiv.id = 'typing';
+      typingDiv.innerHTML = `
+        <div class="w-7 h-7 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+        </div>
+        <div class="ai-bubble px-4 py-3 shadow-sm">
+          <div class="flex gap-1 items-center h-4">
+            <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:0s"></div>
+            <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:0.15s"></div>
+            <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:0.3s"></div>
+          </div>
+        </div>`;
+      chatArea.appendChild(typingDiv);
+
+      chatArea.scrollTop = chatArea.scrollHeight;
+
+      // 목업: 1.2초 후 더미 응답
+      setTimeout(() => {
+        const typing = document.getElementById('typing');
+        if (typing) typing.remove();
+
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'flex items-start gap-2.5';
+        aiDiv.innerHTML = `
+          <div class="w-7 h-7 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <div class="ai-bubble px-4 py-3 max-w-xs shadow-sm">
+            <p class="text-sm leading-relaxed text-slate-700">실제 서비스에서는 AI가 상조 DB를 검색해서 정확한 정보를 제공합니다. (목업 화면)</p>
+          </div>`;
+        chatArea.appendChild(aiDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }, 1200);
+    }
+  </script>
+</body>
+</html>

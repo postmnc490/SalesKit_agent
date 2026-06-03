@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제안 모드 — SalesKit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Noto Sans KR', sans-serif; }
+    .step-inactive { opacity: 0.35; }
+    .product-card { transition: all 0.15s; cursor: pointer; }
+    .product-card:hover { border-color: #2563EB; }
+    .product-card.selected { border-color: #2563EB; background: #EFF6FF; }
+    .budget-btn, .period-btn, .type-btn { cursor: pointer; transition: all 0.15s; }
+    .budget-btn.active, .period-btn.active, .type-btn.active {
+      background: #2563EB; color: white; border-color: #2563EB;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+  <!-- 헤더 -->
+  <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center gap-3">
+    <button onclick="goBack()" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-800">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+    <div>
+      <p class="text-sm font-bold text-slate-900">제안 모드</p>
+      <p class="text-xs text-slate-400">고객 맞춤 제안서 만들기</p>
+    </div>
+  </header>
+
+  <!-- Step 인디케이터 -->
+  <div class="bg-white border-b border-slate-100 px-5 py-3">
+    <div class="flex items-center gap-0">
+      <div class="flex items-center gap-1.5" id="step1-ind">
+        <div class="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
+          <span class="text-white text-xs font-bold">1</span>
+        </div>
+        <span class="text-xs font-medium text-blue-600">조건 입력</span>
+      </div>
+      <div class="flex-1 h-px bg-slate-200 mx-2"></div>
+      <div class="flex items-center gap-1.5 step-inactive" id="step2-ind">
+        <div class="w-5 h-5 bg-slate-300 rounded-full flex items-center justify-center">
+          <span class="text-white text-xs font-bold">2</span>
+        </div>
+        <span class="text-xs font-medium text-slate-400">AI 추천</span>
+      </div>
+      <div class="flex-1 h-px bg-slate-200 mx-2"></div>
+      <div class="flex items-center gap-1.5 step-inactive" id="step3-ind">
+        <div class="w-5 h-5 bg-slate-300 rounded-full flex items-center justify-center">
+          <span class="text-white text-xs font-bold">3</span>
+        </div>
+        <span class="text-xs font-medium text-slate-400">카드 생성</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: 조건 입력 -->
+  <div id="step1" class="px-5 py-5 space-y-5">
+
+    <div>
+      <label class="text-sm font-semibold text-slate-700 block mb-2">고객 나이</label>
+      <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-3">
+        <input type="number" id="ageInput" placeholder="예: 55" min="20" max="80"
+          class="w-full text-sm text-slate-800 outline-none placeholder-slate-300" />
+        <span class="text-sm text-slate-400 flex-shrink-0">세</span>
+      </div>
+    </div>
+
+    <div>
+      <label class="text-sm font-semibold text-slate-700 block mb-2">월 예산</label>
+      <div class="grid grid-cols-2 gap-2">
+        <button class="budget-btn border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium" onclick="selectBudget(this)">2만원 이하</button>
+        <button class="budget-btn border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium active" onclick="selectBudget(this)">2~3만원</button>
+        <button class="budget-btn border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium" onclick="selectBudget(this)">3~5만원</button>
+        <button class="budget-btn border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium" onclick="selectBudget(this)">5만원 이상</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="text-sm font-semibold text-slate-700 block mb-2">납입 기간</label>
+      <div class="flex gap-2">
+        <button class="period-btn flex-1 border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium" onclick="selectPeriod(this)">36개월</button>
+        <button class="period-btn flex-1 border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium active" onclick="selectPeriod(this)">60개월</button>
+        <button class="period-btn flex-1 border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium" onclick="selectPeriod(this)">84개월</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="text-sm font-semibold text-slate-700 block mb-2">상품 유형</label>
+      <div class="flex gap-2">
+        <button class="type-btn flex-1 border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium active" onclick="selectType(this)">상조만</button>
+        <button class="type-btn flex-1 border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium" onclick="selectType(this)">보험 묶음</button>
+        <button class="type-btn flex-1 border border-slate-200 bg-white rounded-xl py-2.5 text-sm text-slate-600 font-medium" onclick="selectType(this)">무관</button>
+      </div>
+    </div>
+
+    <button onclick="goStep2()" class="w-full bg-blue-600 text-white py-4 rounded-xl text-sm font-bold mt-2">
+      AI 추천 받기 →
+    </button>
+  </div>
+
+  <!-- STEP 2: AI 추천 결과 (숨김) -->
+  <div id="step2" class="hidden px-5 py-5 space-y-4">
+    <div class="flex items-center gap-2 mb-1">
+      <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+      </svg>
+      <p class="text-sm font-semibold text-slate-700">조건에 맞는 상품 3개를 찾았어요</p>
+    </div>
+    <p class="text-xs text-slate-400 -mt-2">하나 선택 후 제안서를 만드세요</p>
+
+    <!-- 추천 상품 카드 1 -->
+    <div class="product-card bg-white border-2 border-blue-600 rounded-2xl p-4 selected" id="prod1" onclick="selectProduct('prod1')">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="flex items-center gap-2 mb-0.5">
+            <span class="text-sm font-bold text-slate-900">프리드라이프</span>
+            <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">AI 추천 1위</span>
+          </div>
+          <p class="text-xs text-slate-500">프리드 프리미엄 60</p>
+        </div>
+        <div class="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
+          <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 mb-3">
+        <div class="text-center">
+          <p class="text-xs text-slate-400">월 납입</p>
+          <p class="text-sm font-bold text-slate-900">3만원</p>
+        </div>
+        <div class="text-center border-x border-slate-200">
+          <p class="text-xs text-slate-400">기간</p>
+          <p class="text-sm font-bold text-slate-900">60개월</p>
+        </div>
+        <div class="text-center">
+          <p class="text-xs text-slate-400">총 납입</p>
+          <p class="text-sm font-bold text-slate-900">180만</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <span class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">장례지도사 파견</span>
+        <span class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">수의·관 포함</span>
+        <span class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">운구 서비스</span>
+      </div>
+    </div>
+
+    <!-- 추천 상품 카드 2 -->
+    <div class="product-card bg-white border-2 border-slate-200 rounded-2xl p-4" id="prod2" onclick="selectProduct('prod2')">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span class="text-sm font-bold text-slate-900">보람상조</span>
+          <p class="text-xs text-slate-500 mt-0.5">보람 마스터 플랜</p>
+        </div>
+        <div class="w-5 h-5 border-2 border-slate-300 rounded-full"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 mb-3">
+        <div class="text-center">
+          <p class="text-xs text-slate-400">월 납입</p>
+          <p class="text-sm font-bold text-slate-900">2.9만</p>
+        </div>
+        <div class="text-center border-x border-slate-200">
+          <p class="text-xs text-slate-400">기간</p>
+          <p class="text-sm font-bold text-slate-900">60개월</p>
+        </div>
+        <div class="text-center">
+          <p class="text-xs text-slate-400">총 납입</p>
+          <p class="text-sm font-bold text-slate-900">174만</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">장례지도사 파견</span>
+        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">기본 수의·관</span>
+      </div>
+    </div>
+
+    <!-- 추천 상품 카드 3 -->
+    <div class="product-card bg-white border-2 border-slate-200 rounded-2xl p-4" id="prod3" onclick="selectProduct('prod3')">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span class="text-sm font-bold text-slate-900">교원라이프</span>
+          <p class="text-xs text-slate-500 mt-0.5">라이프케어 스탠다드</p>
+        </div>
+        <div class="w-5 h-5 border-2 border-slate-300 rounded-full"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 mb-3">
+        <div class="text-center">
+          <p class="text-xs text-slate-400">월 납입</p>
+          <p class="text-sm font-bold text-slate-900">3.1만</p>
+        </div>
+        <div class="text-center border-x border-slate-200">
+          <p class="text-xs text-slate-400">기간</p>
+          <p class="text-sm font-bold text-slate-900">60개월</p>
+        </div>
+        <div class="text-center">
+          <p class="text-xs text-slate-400">총 납입</p>
+          <p class="text-sm font-bold text-slate-900">186만</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">장례지도사 파견</span>
+        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">교원그룹 계열</span>
+      </div>
+    </div>
+
+    <button onclick="goStep3()" class="w-full bg-blue-600 text-white py-4 rounded-xl text-sm font-bold">
+      선택한 상품으로 제안서 만들기 →
+    </button>
+    <button onclick="goStep1()" class="w-full border border-slate-200 text-slate-500 py-3 rounded-xl text-sm">
+      ← 조건 다시 입력
+    </button>
+  </div>
+
+  <!-- STEP 3: 카드 생성 완료 (숨김) -->
+  <div id="step3" class="hidden px-5 py-5">
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm mb-4">
+      <!-- 카드 미리보기 헤더 -->
+      <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3">
+        <p class="text-xs text-blue-200">고객님을 위한 상조 제안</p>
+        <p class="text-white font-bold text-sm mt-0.5">프리드라이프 — 프리드 프리미엄 60</p>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="text-center bg-slate-50 rounded-xl py-2.5">
+            <p class="text-xs text-slate-400 mb-0.5">월 납입</p>
+            <p class="text-base font-extrabold text-slate-900">30,000<span class="text-xs font-normal">원</span></p>
+          </div>
+          <div class="text-center bg-slate-50 rounded-xl py-2.5">
+            <p class="text-xs text-slate-400 mb-0.5">기간</p>
+            <p class="text-base font-extrabold text-slate-900">60<span class="text-xs font-normal">개월</span></p>
+          </div>
+          <div class="text-center bg-slate-50 rounded-xl py-2.5">
+            <p class="text-xs text-slate-400 mb-0.5">총 납입</p>
+            <p class="text-base font-extrabold text-slate-900">180<span class="text-xs font-normal">만원</span></p>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <p class="text-xs font-semibold text-slate-600">포함 서비스</p>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <svg class="w-3.5 h-3.5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              전문 장례지도사 파견 (24시간)
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <svg class="w-3.5 h-3.5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              수의 · 관 (프리미엄급)
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <svg class="w-3.5 h-3.5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              빈소 설치 · 운영 지원
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <svg class="w-3.5 h-3.5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              운구 서비스 포함
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300 text-center pt-1">SalesKit으로 생성된 제안서 · 계약 전 상조사 확인 필수</p>
+      </div>
+    </div>
+
+    <!-- 공유 버튼 -->
+    <div class="space-y-2">
+      <button class="w-full bg-yellow-400 text-yellow-900 py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.02 2 11c0 3.07 1.7 5.77 4.24 7.43V22l3.53-2.12c.72.2 1.47.3 2.23.3 5.52 0 10-4.02 10-9S17.52 2 12 2z"/>
+        </svg>
+        카카오톡으로 공유
+      </button>
+      <button class="w-full border border-slate-200 bg-white text-slate-700 py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        링크 복사
+      </button>
+      <a href="card.html" class="w-full border border-blue-200 bg-blue-50 text-blue-700 py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 block text-center">
+        카드 전체 화면으로 보기
+      </a>
+    </div>
+
+    <button onclick="goStep1()" class="w-full text-slate-400 text-sm py-3 mt-2">
+      ← 처음부터 다시
+    </button>
+  </div>
+
+  <script>
+    function selectBudget(el) {
+      document.querySelectorAll('.budget-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function selectPeriod(el) {
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function selectType(el) {
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function selectProduct(id) {
+      document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected', 'border-blue-600'));
+      document.querySelectorAll('.product-card').forEach(c => c.classList.add('border-slate-200'));
+      const el = document.getElementById(id);
+      el.classList.remove('border-slate-200');
+      el.classList.add('selected', 'border-blue-600');
+      // 체크 아이콘 토글
+      document.querySelectorAll('.product-card .w-5').forEach(icon => {
+        icon.innerHTML = '<div class="w-5 h-5 border-2 border-slate-300 rounded-full"></div>';
+      });
+    }
+
+    function setStep(n) {
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step3').classList.add('hidden');
+      document.getElementById('step' + n).classList.remove('hidden');
+
+      [1,2,3].forEach(i => {
+        const ind = document.getElementById('step'+i+'-ind');
+        if (i <= n) ind.classList.remove('step-inactive');
+        else ind.classList.add('step-inactive');
+        const circle = ind.querySelector('div');
+        if (i < n) {
+          circle.style.background = '#16A34A';
+        } else if (i === n) {
+          circle.style.background = '#2563EB';
+        } else {
+          circle.style.background = '#CBD5E1';
+        }
+      });
+    }
+
+    function goStep2() {
+      setStep(2);
+    }
+    function goStep3() {
+      setStep(3);
+    }
+    function goStep1() {
+      setStep(1);
+    }
+    function goBack() {
+      const s1 = document.getElementById('step1');
+      const s2 = document.getElementById('step2');
+      if (!s1.classList.contains('hidden')) {
+        window.location.href = 'index.html';
+      } else if (!s2.classList.contains('hidden')) {
+        goStep1();
+      } else {
+        goStep2();
+      }
+    }
+  </script>
+</body>
+</html>

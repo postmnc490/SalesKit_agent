@@ -1,0 +1,77 @@
+[
+  {
+    "id": "freedlife",
+    "name": "프리드라이프",
+    "tagline": "업계 최다 회원, 다양한 라인업",
+    "founded_year": 1999,
+    "members_approx": "250만+",
+    "group": "독립",
+    "burial_reserve_agency": "은행 신탁",
+    "highlights": [
+      "업계 1위 수준 회원 규모",
+      "다양한 가격대 상품 라인업",
+      "전국 서비스 네트워크"
+    ],
+    "caution": "상품 세부 사항은 반드시 해당 상조사에 확인 필요"
+  },
+  {
+    "id": "kyowonlife",
+    "name": "교원라이프",
+    "tagline": "교원그룹 계열, 브랜드 신뢰도",
+    "founded_year": 2009,
+    "members_approx": "100만+",
+    "group": "교원그룹",
+    "burial_reserve_agency": "은행 신탁",
+    "highlights": [
+      "대기업 계열 안정성",
+      "교원 멤버십 연계 혜택",
+      "체계적인 서비스 매뉴얼"
+    ],
+    "caution": "상품 세부 사항은 반드시 해당 상조사에 확인 필요"
+  },
+  {
+    "id": "boramfuneral",
+    "name": "보람상조",
+    "tagline": "오랜 업력, 풍부한 현장 경험",
+    "founded_year": 1991,
+    "members_approx": "200만+",
+    "group": "보람그룹",
+    "burial_reserve_agency": "보험사 보전",
+    "highlights": [
+      "국내 최장 업력 중 하나",
+      "전국 광범위한 서비스망",
+      "다양한 가격대 구성"
+    ],
+    "caution": "상품 세부 사항은 반드시 해당 상조사에 확인 필요"
+  },
+  {
+    "id": "hyundaifuneral",
+    "name": "현대상조",
+    "tagline": "현대 브랜드 신뢰, 안정적 운영",
+    "founded_year": 2005,
+    "members_approx": "50만+",
+    "group": "현대 계열",
+    "burial_reserve_agency": "은행 신탁",
+    "highlights": [
+      "현대 브랜드 인지도",
+      "안정적인 재무 구조",
+      "프리미엄 서비스 특화"
+    ],
+    "caution": "상품 세부 사항은 반드시 해당 상조사에 확인 필요"
+  },
+  {
+    "id": "goodlife",
+    "name": "좋은라이프",
+    "tagline": "합리적 가격, 실속 구성",
+    "founded_year": 2003,
+    "members_approx": "30만+",
+    "group": "독립",
+    "burial_reserve_agency": "은행 신탁",
+    "highlights": [
+      "합리적인 가격대",
+      "실속 있는 서비스 구성",
+      "중소형 전문 상조사"
+    ],
+    "caution": "상품 세부 사항은 반드시 해당 상조사에 확인 필요"
+  }
+]
